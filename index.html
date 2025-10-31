@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>reservation</title>
+    
+
+  </head>
+    
+  <body>
+  <html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Librando Bus Reservation System</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #ffffff 75%, #c0392b 25%);
+      min-height: 100vh;
+      color: #2c3e50;
+    }
+    header {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background-color: #f4c430; display: flex; justify-content: space-between;
+      align-items: center; padding: 20px 40px; height: 90px; z-index: 1000;
+    }
+    header h1 { margin: 0; font-size: 26px; font-weight: 600; color: #333; }
+    .header-buttons { display: flex; gap: 15px; }
+    button {
+      padding: 10px 18px; border: none; border-radius: 20px;
+      cursor: pointer; font-weight: 500; transition: all 0.3s ease;
+    }
+    button:hover { opacity: 0.9; }
+    .home-btn { background-color: #16a085; color: white; }
+    .customer-btn { background-color: #2980b9; color: white; }
+    .admin-btn { background-color: #e74c3c; color: white; }
+    .notification {
+      display: none; position: fixed; top: 90px; left: 0; width: 100%;
+      background-color: #dce3f0; color: #333; text-align: center;
+      padding: 12px; font-size: 15px; opacity: 0; transition: opacity 0.5s ease;
+      z-index: 999;
+    }
+    .notification.show { display: block; opacity: 1; }
+    .panel {
+      max-width: 600px; margin: 140px auto; background: white; padding: 25px;
+      border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto; max-height: calc(100vh - 180px);
+    }
+    h2 { text-align: center; color: #2c3e50; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 500; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    .total { text-align: center; font-weight: bold; margin-top: 10px; font-size: 16px; color: #2c3e50; }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 13px;
+    }
+    th { background-color: #f4c430; color: #333; }
+    .footer {
+      background-color: #c0392b; color: white; text-align: center;
+      padding: 12px; position: fixed; bottom: 0; width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Librando Bus Reservation</h1>
+    <div class="header-buttons">
+      <button class="home-btn" onclick="showPanel('home')">Home</button>
+      <button class="customer-btn" onclick="showPanel('customer')">Customer</button>
+      <button class="admin-btn" onclick="adminLogin()">Admin</button>
+    </div>
+  </header>
+
+  <div class="notification" id="notification"></div>
+
+  <!-- HOME -->
+  <div class="panel" id="homePanel">
+    <h2>Welcome!</h2>
+    <p style="text-align:center;">Reserve your Librando bus quickly and easily.</p>
+  </div>
+
+  <!-- CUSTOMER -->
+  <div class="panel" id="customerPanel" style="display:none;">
+    <h2>Customer Reservation</h2>
+    <div class="form-group"><label>Name:</label><input type="text" id="name"></div>
+    <div class="form-group"><label>Age:</label><input type="number" id="age"></div>
+    <div class="form-group"><label>Contact Number:</label><input type="text" id="number"></div>
+    <div class="form-group"><label>Date Needed:</label><input type="date" id="date"></div>
+    <div class="form-group"><label>Pickup:</label><input type="text" id="pickup"></div>
+    <div class="form-group"><label>Destination:</label><input type="text" id="destination"></div>
+    <div class="form-group"><label>Ordinary Bus Quantity (₱2500 each):</label>
+      <input type="number" id="ordinaryQty" min="0" value="0" onchange="updateTotal()">
+    </div>
+    <div class="form-group"><label>Air-conditioned Bus Quantity (₱3500 each):</label>
+      <input type="number" id="airconQty" min="0" value="0" onchange="updateTotal()">
+    </div>
+    <div class="total" id="totalCost">Total Cost: ₱0</div>
+    <div class="total" id="busAvailability"></div>
+    <button class="customer-btn" onclick="reserveBus()">Reserve</button>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="panel" id="adminPanel" style="display:none;">
+    <h2>Admin Panel</h2>
+    <div class="form-group"><label>Available Air-conditioned Buses:</label>
+      <input type="number" id="availableAircon">
+    </div>
+    <div class="form-group"><label>Available Ordinary Buses:</label>
+      <input type="number" id="availableOrdinary">
+    </div>
+    <button class="admin-btn" onclick="updateAvailability()">Update Availability</button>
+
+    <h3>Reservations</h3>
+    <table id="reservationsTable">
+      <tr><th>Name</th><th>Age</th><th>Contact</th><th>Date</th><th>Pickup</th><th>Destination</th><th>Ordinary</th><th>Aircon</th><th>Total</th><th>Action</th></tr>
+    </table>
+
+    <h3>Completed Reservations</h3>
+    <table id="completedTable">
+      <tr><th>Name</th><th>Age</th><th>Contact</th><th>Date</th><th>Pickup</th><th>Destination</th><th>Ordinary</th><th>Aircon</th><th>Total</th><th>Action</th></tr>
+    </table>
+  </div>
+
+  <div class="footer">For inquiries, contact librando@gmail.com | 099176231</div>
+
+  <script>
+    let reservations = JSON.parse(localStorage.getItem("reservations")) || [];
+    let completed = JSON.parse(localStorage.getItem("completed")) || [];
+    let availableAircon = parseInt(localStorage.getItem("availableAircon")) || 5;
+    let availableOrdinary = parseInt(localStorage.getItem("availableOrdinary")) || 5;
+
+    function saveData() {
+      localStorage.setItem("reservations", JSON.stringify(reservations));
+      localStorage.setItem("completed", JSON.stringify(completed));
+      localStorage.setItem("availableAircon", availableAircon);
+      localStorage.setItem("availableOrdinary", availableOrdinary);
+    }
+
+    function showNotification(msg) {
+      const n = document.getElementById("notification");
+      n.innerText = msg;
+      n.classList.add("show");
+      setTimeout(() => {
+        n.classList.remove("show");
+        setTimeout(() => (n.style.display = "none"), 500);
+      }, 2000);
+      n.style.display = "block";
+    }
+
+    function showPanel(panel) {
+      const panels = ["homePanel", "customerPanel", "adminPanel"];
+      panels.forEach(p => (document.getElementById(p).style.display = "none"));
+      if (panel === "admin") document.getElementById("adminPanel").style.display = "block";
+      else if (panel === "customer") {
+        document.getElementById("customerPanel").style.display = "block";
+        updateBusAvailability();
+      } else document.getElementById("homePanel").style.display = "block";
+    }
+
+    function adminLogin() {
+      const pass = prompt("Enter admin password:");
+      if (pass === "adminko") {
+        showPanel("admin");
+        showNotification("Admin access granted.");
+        renderTables();
+        document.getElementById("availableAircon").value = availableAircon;
+        document.getElementById("availableOrdinary").value = availableOrdinary;
+      } else {
+        showNotification("Invalid password!");
+      }
+    }
+
+    function updateAvailability() {
+      availableAircon = parseInt(document.getElementById("availableAircon").value);
+      availableOrdinary = parseInt(document.getElementById("availableOrdinary").value);
+      saveData();
+      showNotification("Bus availability updated.");
+      updateBusAvailability();
+    }
+
+    function updateBusAvailability() {
+      document.getElementById("busAvailability").innerText =
+        `Available Aircon: ${availableAircon} | Available Ordinary: ${availableOrdinary}`;
+    }
+
+    function updateTotal() {
+      const ordQty = parseInt(document.getElementById("ordinaryQty").value);
+      const airQty = parseInt(document.getElementById("airconQty").value);
+      const total = (ordQty * 2500) + (airQty * 3500);
+      document.getElementById("totalCost").innerText = `Total Cost: ₱${total}`;
+    }
+
+    function reserveBus() {
+      const name = document.getElementById("name").value.trim();
+      const age = document.getElementById("age").value;
+      const contact = document.getElementById("number").value.trim();
+      const date = document.getElementById("date").value;
+      const pickup = document.getElementById("pickup").value.trim();
+      const dest = document.getElementById("destination").value.trim();
+      const ordQty = parseInt(document.getElementById("ordinaryQty").value);
+      const airQty = parseInt(document.getElementById("airconQty").value);
+      const total = (ordQty * 2500) + (airQty * 3500);
+
+      if (!name || !age || !contact || !date || !pickup || !dest || (ordQty + airQty) < 1) {
+        showNotification("Please fill in all fields.");
+        return;
+      }
+
+      if (ordQty > availableOrdinary) {
+        showNotification("Not enough Ordinary buses available!");
+        return;
+      }
+      if (airQty > availableAircon) {
+        showNotification("Not enough Air-conditioned buses available!");
+        return;
+      }
+
+      reservations.push({ name, age, contact, date, pickup, dest, ordQty, airQty, total });
+      availableAircon -= airQty;
+      availableOrdinary -= ordQty;
+      saveData();
+      showNotification("Reservation added successfully!");
+      renderTables();
+      updateBusAvailability();
+    }
+
+    function renderTables() {
+      const resTable = document.getElementById("reservationsTable");
+      const compTable = document.getElementById("completedTable");
+
+      resTable.innerHTML = `<tr><th>Name</th><th>Age</th><th>Contact</th><th>Date</th><th>Pickup</th><th>Destination</th><th>Ordinary</th><th>Aircon</th><th>Total</th><th>Action</th></tr>`;
+      reservations.forEach((r, i) => {
+        resTable.innerHTML += `<tr><td>${r.name}</td><td>${r.age}</td><td>${r.contact}</td><td>${r.date}</td><td>${r.pickup}</td><td>${r.dest}</td><td>${r.ordQty}</td><td>${r.airQty}</td><td>₱${r.total}</td>
+          <td><button onclick="completeReservation(${i})">Done</button>
+          <button onclick="deleteReservation(${i})">Delete</button></td></tr>`;
+      });
+
+      compTable.innerHTML = `<tr><th>Name</th><th>Age</th><th>Contact</th><th>Date</th><th>Pickup</th><th>Destination</th><th>Ordinary</th><th>Aircon</th><th>Total</th><th>Action</th></tr>`;
+      completed.forEach((r, i) => {
+        compTable.innerHTML += `<tr><td>${r.name}</td><td>${r.age}</td><td>${r.contact}</td><td>${r.date}</td><td>${r.pickup}</td><td>${r.dest}</td><td>${r.ordQty}</td><td>${r.airQty}</td><td>₱${r.total}</td>
+          <td><button onclick="deleteCompleted(${i})">Delete</button></td></tr>`;
+      });
+    }
+
+    function completeReservation(i) {
+      completed.push(reservations[i]);
+      reservations.splice(i, 1);
+      saveData();
+      showNotification("Reservation marked as done.");
+      renderTables();
+    }
+
+    function deleteReservation(i) {
+      const r = reservations[i];
+      availableAircon += r.airQty;
+      availableOrdinary += r.ordQty;
+      reservations.splice(i, 1);
+      saveData();
+      showNotification("Reservation deleted.");
+      renderTables();
+      updateBusAvailability();
+    }
+
+    function deleteCompleted(i) {
+      completed.splice(i, 1);
+      saveData();
+      showNotification("Completed reservation deleted.");
+      renderTables();
+    }
+
+    // Initialize
+    showPanel("home");
+    renderTables();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
